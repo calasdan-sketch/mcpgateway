@@ -1,10 +1,10 @@
 /**
- * Fleet-wide policy engine — mcp-jail semantics applied at the gateway.
+ * Fleet-wide policy engine — mcp-leash-style semantics applied at the gateway.
  *
  * Division of labor (blueprint D4):
  *   gateway policy = WHICH tools exist fleet-wide, WHO may call them, HOW OFTEN
- *   mcp-jail      = per-server deep policy (arg shapes, human approvals)
- * They compose; the gateway never duplicates jail's approval flow.
+ *   mcp-leash     = per-server argument rules (separate tool)
+ * They compose; the gateway does not duplicate its argument rules.
  *
  * Precedence: deny_tools wins over allow_tools. hide_tools removes tools from
  * listings (agents can't see what they can't call). argRules are SUBSTRING

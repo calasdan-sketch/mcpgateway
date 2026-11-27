@@ -20,7 +20,7 @@
     "type": "git",
     "url": "git+https://github.com/calasdan-sketch/mcpgateway.git"
   },
-  "author": "Calas Automations Inc. <calasdan-sketch@users.noreply.github.com>",
+  "author": "Calas Automations Inc. <office@calasautomations.com>",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -30,7 +30,9 @@
     "node": ">=20"
   },
   "files": [
-    "dist/src"
+    "dist/src",
+    "mcpgateway.example.yaml",
+    "!dist/src/*.map"
   ],
   "scripts": {
     "build": "tsc",

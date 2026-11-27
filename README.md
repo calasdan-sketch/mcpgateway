@@ -53,7 +53,7 @@ gets called. `mcpgateway` is the missing production layer:
 - **Unified tool namespace** — one `tools/list` across all servers, with
   collision resolution (`prefix` default, `priority`, `explicit`)
 - **Fleet-wide policy** — allow/deny/hide, argument substring rules, response
-  redact/block/warn, observe mode (mcp-jail semantics, fleet scope)
+  redact/block/warn, observe mode (same ideas as mcp-leash, applied fleet-wide)
 - **Per-tool rate limits** — token buckets, bounded memory
 - **Centralized audit log** — append-only JSONL, secret redaction, rotation
 - **Prometheus metrics** — per-tool calls, latency histograms, server health
@@ -80,7 +80,8 @@ Requires Node ≥ 20.
 ```bash
 mcpgateway init                    # writes ./mcpgateway.yaml and prints a fresh random key
 export GATEWAY_KEY=<the printed key>  # the key is printed, never written to the file
-# edit mcpgateway.yaml: add your servers
+# edit mcpgateway.yaml: replace the sample servers with yours (the sample
+# `github` server needs GITHUB_TOKEN set, or validate stops with an error)
 mcpgateway validate -c mcpgateway.yaml
 mcpgateway namespace -c mcpgateway.yaml   # preview the unified tool table
 mcpgateway serve -c mcpgateway.yaml
@@ -166,11 +167,12 @@ regex — no ReDoS). `responseRedact` / `responseBlock` / `responseWarn` scan
 the JSON-encoded result (first 64KB). `mode: observe` logs would-be verdicts
 and forwards everything — safe onboarding.
 
-This is the **fleet** layer. For per-server deep policy (argument shapes,
-human approvals), pair it with
-[mcp-jail](https://github.com/calasdan-sketch/mcp-jail): gateway decides
-*which* tools exist and *who* may call them; the jail decides *how* each
-server's tools may be used.
+This is the **fleet** layer. For per-server argument rules on one server's
+tools, you can also put
+[mcp-leash](https://github.com/calasdan-sketch/mcp-jail) (formerly mcp-jail)
+in front of that server: the gateway decides *which* tools exist and *who*
+may call them; mcp-leash checks the arguments of each call to that server.
+mcp-leash is a separate tool; the two are not wired together.
 
 ### Tool-definition pinning (rug-pull guard)
 
