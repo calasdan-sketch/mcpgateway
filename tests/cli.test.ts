@@ -87,3 +87,47 @@ test('import: invalid JSON exits 2', async () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /not valid JSON/);
 });
+
+test('init --from converts a .mcp.json into a ready config, no secrets written', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { mkdtempSync, writeFileSync, readFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const { fileURLToPath } = await import('node:url');
+  const { parse } = await import('yaml');
+  const { validateConfig } = await import('../src/config.js');
+  const dir = mkdtempSync(join(tmpdir(), 'mcpgw-initfrom-'));
+  const src = join(dir, '.mcp.json');
+  writeFileSync(src, JSON.stringify({ mcpServers: { gh: { command: 'npx', args: ['-y', 'x'], env: { GITHUB_TOKEN: 'ghp_abc' } } } }));
+  const out = join(dir, 'gw.yaml');
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL('../src/index.js', import.meta.url)), 'init', '--from', src, '-o', out], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const text = readFileSync(out, 'utf8');
+  assert.ok(!text.includes('ghp_abc'), 'secret leaked');
+  assert.ok(!text.includes('name: docs'), 'example servers should be replaced');
+  const cfg = validateConfig({ ...(parse(text) as Record<string, unknown>), auth: { disabled: true } }, 'test', { noNetwork: true });
+  assert.deepEqual(cfg.servers.map((s) => s.name), ['gh']);
+  assert.match(r.stdout + r.stderr, /1 server/);
+});
+
+test('init --from with a missing file exits 2 and writes nothing', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { mkdtempSync, existsSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const { fileURLToPath } = await import('node:url');
+  const dir = mkdtempSync(join(tmpdir(), 'mcpgw-initfrom2-'));
+  const out = join(dir, 'gw.yaml');
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL('../src/index.js', import.meta.url)), 'init', '--from', join(dir, 'nope.json'), '-o', out], { encoding: 'utf8' });
+  assert.equal(r.status, 2);
+  assert.ok(!existsSync(out));
+  assert.match(r.stderr, /nope\.json/);
+});
+
+test('flag missing its value is a plain error, not undefined', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL('../src/index.js', import.meta.url)), 'validate', '-c'], { encoding: 'utf8' });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /-c needs a value/);
+});

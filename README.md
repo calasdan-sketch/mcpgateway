@@ -41,7 +41,13 @@ mcpgateway namespace -c mcpgateway.yaml   # preview the unified tool table
 mcpgateway serve -c mcpgateway.yaml
 ```
 
-Already have a `.mcp.json`? Convert it instead of retyping servers:
+Already have a `.mcp.json`? Start from it instead of the sample servers:
+
+```bash
+mcpgateway init --from .mcp.json   # full config with your servers; secrets become ${NAME} placeholders
+```
+
+Or print only the `servers:` block:
 
 ```bash
 mcpgateway import .mcp.json > servers.yaml   # paste the servers: block into mcpgateway.yaml

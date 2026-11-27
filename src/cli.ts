@@ -8,7 +8,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stringify as stringifyYaml } from 'yaml';
+import { parseDocument, stringify as stringifyYaml } from 'yaml';
 import { ConfigError, DEFAULT_REDACT_KEYS, configWarnings, loadConfigFile } from './config.js';
 import { startGateway } from './gateway.js';
 import { buildNamespace } from './namespace.js';
@@ -23,7 +23,7 @@ Usage:
   mcpgateway serve --http [-c config]  Also serve Streamable HTTP upstream (uses upstream.http.* settings)
   mcpgateway validate [-c config.yaml]  Validate config (add --network for reachability checks)
   mcpgateway namespace [-c config.yaml] Connect and print the unified tool table
-  mcpgateway init [-o out.yaml]         Write a commented starter config
+  mcpgateway init [-o out.yaml] [--from .mcp.json]  Write a commented starter config
   mcpgateway pin [-c config] [-o pins.json]  Connect and write tool-definition pins (stdout without -o)
   mcpgateway import <.mcp.json>        Print a servers: block converted from a Claude-style .mcp.json
   mcpgateway --version | --help
@@ -34,6 +34,7 @@ Options:
   --network             validate/namespace: check server reachability (validate skips by default)
   -o, --output <path>   init: output path (default: ./mcpgateway.yaml); pin: pins file (default: stdout)
   -f, --force           init: overwrite existing file
+  --from <.mcp.json>    init: start from your existing .mcp.json servers (secrets become env-var placeholders)
 
 Docs: https://github.com/calasdan-sketch/mcpgateway (when published)
 `;
@@ -45,20 +46,28 @@ interface Args {
   http: boolean;
   output: string;
   force: boolean;
+  /** init: .mcp.json to take the servers from */
+  from: string;
   /** first positional after the command (import: path) */
   target: string;
 }
 
 function parseArgs(argv: string[]): Args {
-  const args: Args = { command: '', config: './mcpgateway.yaml', network: false, http: false, output: '', force: false, target: '' };
+  const args: Args = { command: '', config: './mcpgateway.yaml', network: false, http: false, output: '', force: false, from: '', target: '' };
   const rest: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i] as string;
-    if (a === '-c' || a === '--config') args.config = argv[++i] as string;
+    const value = (): string => {
+      const v = argv[++i];
+      if (v === undefined || v.startsWith('-')) throw new Error(`${a} needs a value (see --help)`);
+      return v;
+    };
+    if (a === '-c' || a === '--config') args.config = value();
     else if (a === '--network') args.network = true;
     else if (a === '--http') args.http = true;
-    else if (a === '-o' || a === '--output') args.output = argv[++i] as string;
+    else if (a === '-o' || a === '--output') args.output = value();
     else if (a === '-f' || a === '--force') args.force = true;
+    else if (a === '--from') args.from = value();
     else if (a === '--version' || a === '-V') return { ...args, command: 'version' };
     else if (a === '--help' || a === '-h') return { ...args, command: 'help' };
     else if (!a.startsWith('-')) rest.push(a);
@@ -216,8 +225,31 @@ function cmdInit(args: Args): void {
     process.exitCode = 1;
     return;
   }
-  writeFileSync(output, example, 'utf8');
-  console.log(`wrote ${output} — edit it, then run: mcpgateway validate -c ${output}`);
+  let text = example;
+  let note = '';
+  if (args.from) {
+    let data: unknown;
+    try {
+      data = JSON.parse(readFileSync(args.from, 'utf8'));
+    } catch (e) {
+      console.error(`error: ${args.from} is unreadable or not valid JSON: ${(e as Error).message}`);
+      process.exitCode = 2;
+      return;
+    }
+    const { servers, notes } = mcpJsonToServers(data);
+    for (const n of notes) console.error(`note: ${n}`);
+    if (servers.length === 0) {
+      console.error(`error: no servers found in ${args.from}`);
+      process.exitCode = 2;
+      return;
+    }
+    const doc = parseDocument(example);
+    doc.set('servers', doc.createNode(servers));
+    text = String(doc);
+    note = ` with ${servers.length} server${servers.length === 1 ? '' : 's'} from ${args.from}`;
+  }
+  writeFileSync(output, text, 'utf8');
+  console.log(`wrote ${output}${note} — edit it, then run: mcpgateway validate -c ${output}`);
   // Printed, never written: the config file may get committed.
   console.log(`generated a gateway key (not saved to the file) — set it in your environment:\n  export GATEWAY_KEY=${randomBytes(32).toString('hex')}`);
 }
