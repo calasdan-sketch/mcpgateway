@@ -109,6 +109,8 @@ note on stderr tells you which variable to export, so the secret is never
 written to the YAML. Values under other names are copied as-is, so check the
 output before committing it. Invalid JSON exits `2`.
 
+**Exit codes** (every command): `0` ok, `1` runtime failure, `2` bad usage or bad/missing config (`serve`, `namespace`, `pin` and `validate` all agree).
+
 Point your agent at it (stdio drop-in):
 
 ```json

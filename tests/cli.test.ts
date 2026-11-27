@@ -131,3 +131,21 @@ test('flag missing its value is a plain error, not undefined', async () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /-c needs a value/);
 });
+
+test('a bad config exits 2 for every command that loads one (serve, namespace, pin, validate)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const { fileURLToPath } = await import('node:url');
+  const dir = mkdtempSync(join(tmpdir(), 'mcpgw-badcfg-'));
+  const bad = join(dir, 'bad.yaml');
+  writeFileSync(bad, 'servers: not-a-list\n');
+  const cli = fileURLToPath(new URL('../src/index.js', import.meta.url));
+  for (const cmd of ['serve', 'validate', 'namespace', 'pin']) {
+    for (const cfg of [bad, join(dir, 'missing.yaml')]) {
+      const r = spawnSync(process.execPath, [cli, cmd, '-c', cfg], { encoding: 'utf8', timeout: 20000 });
+      assert.equal(r.status, 2, `${cmd} ${cfg}: ${r.stderr}`);
+    }
+  }
+});

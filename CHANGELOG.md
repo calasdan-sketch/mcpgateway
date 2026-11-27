@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 - 2026-11-27
+
+- A bad or missing config now exits 2 for `serve`, `namespace` and `pin`, matching `validate` (they exited 1, which looked like a runtime failure). Exit codes: 0 ok, 1 runtime failure, 2 bad usage or config.
+
 ## 0.2.0 - 2026-11-27
 
 First release on npm (0.2.0 was never published before this date).

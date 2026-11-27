@@ -1,6 +1,6 @@
 {
   "name": "mcpgateway",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "One gateway in front of all your MCP servers: a unified tool namespace, fleet-wide allow/deny policy, rate limits, an audit log, Prometheus metrics and bearer-key auth.",
   "keywords": [
     "mcp",

@@ -348,7 +348,7 @@ function loadConfigOrExit(path: string, noNetwork: boolean) {
     return loadConfigFile(path, { noNetwork });
   } catch (e) {
     reportConfigError(e);
-    process.exit(1);
+    process.exit(2);
     throw new Error('unreachable');
   }
 }
