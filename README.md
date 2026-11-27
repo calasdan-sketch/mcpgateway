@@ -1,4 +1,49 @@
+<!-- Image URLs are absolute on purpose: GitHub resolves relative paths, npm does not. -->
+![mcpgateway: one gateway in front of all your MCP servers. Calas Automations.](https://raw.githubusercontent.com/calasdan-sketch/mcpgateway/main/docs/brand/mcpgateway-banner.png)
+
 # mcpgateway
+
+**One process in front of all your MCP servers: one tool list, one policy, one audit log, one place for credentials.**
+
+```bash
+git clone https://github.com/calasdan-sketch/mcpgateway && cd mcpgateway && npm install && npm run build && node dist/src/index.js init
+```
+
+Needs Node 20 or newer. Once it is published to npm: `npm install -g mcpgateway`, then `mcpgateway init`. `mcpgateway --help` lists every command.
+
+[![npm](https://img.shields.io/npm/v/mcpgateway)](https://www.npmjs.com/package/mcpgateway)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Node](https://img.shields.io/badge/node-%3E%3D20-green)
+
+Real output, on a one-server `.mcp.json` (temporary home folder, `NO_COLOR=1`; the gateway key is random and shown here as `<key>`):
+
+```text
+$ mcpgateway init --from .mcp.json
+wrote ./mcpgateway.yaml with 1 server from .mcp.json — edit it, then run: mcpgateway validate -c ./mcpgateway.yaml
+generated a gateway key (not saved to the file) — set it in your environment:
+  export GATEWAY_KEY=<key>
+$ mcpgateway validate -c mcpgateway.yaml
+ok: 1 server(s), namespace strategy "prefix", upstream=stdio, admin=127.0.0.1:3001
+hint: run `mcpgateway namespace` to preview the unified tool table (connects to servers)
+$ mcpgateway namespace -c mcpgateway.yaml
+TOOL    SERVER -> ORIGINAL
+search  notes -> search
+```
+
+- **One namespace.** A single `tools/list` across all your servers, with name collisions resolved the way you choose (`prefix`, `priority` or `explicit`).
+- **One policy.** Allow, deny or hide tools fleet-wide, with per-tool rate limits, response redaction, and an observe mode to try a policy first.
+- **One record.** An append-only audit log with secret redaction, Prometheus metrics, and bearer-key auth at the edge so downstream credentials stay in the gateway.
+
+## Limits up front
+
+- It routes, guards and observes; it does not rewrite payloads, and it does not proxy sampling or elicitation requests from servers.
+- The config file is trusted operator input (like `sshd_config`): it names the commands to spawn. Do not generate it from untrusted input.
+- Single process: no clustering or high availability. Audit logs are local JSONL; shipping them elsewhere is your job.
+- Server URLs are called as configured; the gateway does not filter them.
+
+The full list is under [Limitations](#limitations-honest).
+
+## What it is
 
 One process fronting all your MCP servers. MCP works in demos; production is a
 mess — dozens of tools across servers, duplicated config, fragmented audit

@@ -1,1 +1,49 @@
-{"author":"Calas Automations <calasdan-sketch@users.noreply.github.com>","bin":{"mcpgateway":"./dist/src/index.js"},"dependencies":{"@modelcontextprotocol/sdk":"1.17.0","yaml":"2.9.1"},"description":"Production MCP gateway: unified tool namespace, fleet-wide policy, per-tool rate limits, centralized audit log, Prometheus metrics, auth at the edge.","devDependencies":{"@types/node":"24.3.0","typescript":"5.9.2"},"engines":{"node":">=20"},"files":["dist/src"],"license":"MIT","name":"mcpgateway","repository":{"type":"git","url":"git+https://github.com/calasdan-sketch/mcpgateway.git"},"scripts":{"build":"tsc","lint":"tsc --noEmit","prepack":"npm run build","test":"npm run build && node --test dist/tests/*.test.js"},"type":"module","version":"0.2.0"}
+{
+  "name": "mcpgateway",
+  "version": "0.2.0",
+  "description": "One gateway in front of all your MCP servers: a unified tool namespace, fleet-wide allow/deny policy, rate limits, an audit log, Prometheus metrics and bearer-key auth.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "gateway",
+    "proxy",
+    "ai-agents",
+    "policy",
+    "audit-log",
+    "prometheus"
+  ],
+  "homepage": "https://github.com/calasdan-sketch/mcpgateway#readme",
+  "bugs": {
+    "url": "https://github.com/calasdan-sketch/mcpgateway/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calasdan-sketch/mcpgateway.git"
+  },
+  "author": "Calas Automations Inc. <calasdan-sketch@users.noreply.github.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "mcpgateway": "./dist/src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist/src"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test dist/tests/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.17.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.3.0",
+    "typescript": "5.9.2"
+  }
+}
