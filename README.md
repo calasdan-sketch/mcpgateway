@@ -9,7 +9,7 @@
 git clone https://github.com/calasdan-sketch/mcpgateway && cd mcpgateway && npm install && npm run build && node dist/src/index.js init
 ```
 
-Needs Node 20 or newer. Once it is published to npm: `npm install -g mcpgateway`, then `mcpgateway init`. `mcpgateway --help` lists every command.
+Needs Node 20 or newer. Install from npm: `npm install -g @decnutz/mcpgateway`, then `mcpgateway init`. `mcpgateway --help` lists every command.
 
 [![npm](https://img.shields.io/npm/v/mcpgateway)](https://www.npmjs.com/package/mcpgateway)
 ![License](https://img.shields.io/badge/license-MIT-blue)
@@ -68,7 +68,7 @@ the server command) or Streamable HTTP.
 ## Install
 
 ```bash
-npm install -g mcpgateway
+npm install -g @decnutz/mcpgateway
 # or run from source:
 npm install && npm run build && node dist/src/index.js --help
 ```
